@@ -16,6 +16,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from "primeng/toast";
 import { DialogModule } from 'primeng/dialog';
+// import { AiTroubleshootPanel } from '../ai-troubleshoot-panel/ai-troubleshoot-panel';
 
 
 
@@ -501,7 +502,10 @@ export class TicketingForm {
           this.ticket.updatedBy = `${user.employeeID} - ${user.username}`;
         }
         if (this.ticket.id) {
-          const { id, department, asset, departmentId, assetId, ...rest } = this.ticket;
+          // Send only the editable fields — the loaded ticket carries relations
+          // the API cannot write back.
+          const { id, issueType, priority, workCategory, detailedDesc, location, photoOfIssue } = this.ticket;
+          const rest = { issueType, priority, workCategory, detailedDesc, location, photoOfIssue };
           this.ticketService.updateTicket(id, rest).subscribe({
             next: (response: any) => {
               console.log('Ticket updated:', response);
@@ -513,6 +517,7 @@ export class TicketingForm {
              });
               form.resetForm();
               this.submitting = false;
+              this.cdr.markForCheck();
             },
             error: (err: any) => {
               console.error('Error updating ticket:', err);
@@ -521,6 +526,8 @@ export class TicketingForm {
                 summary: 'Error',
                 detail: 'Something went wrong while updating the ticket'
               });
+              this.submitting = false;
+              this.cdr.markForCheck();
             }
           });
         }
@@ -554,6 +561,7 @@ export class TicketingForm {
             }
             form.resetForm();
             this.resetActiveLocation();
+            this.cdr.markForCheck();
           },
           error: (err: any) => {
             setTimeout(() => { this.submitting = false; this.cdr.detectChanges(); });
