@@ -20,10 +20,12 @@ import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { DownloadGateDialog } from './shared/download-gate/download-gate-dialog';
 import { ScreenProtectionService } from './shared/screen-protection/screen-protection.service';
+import { IdleLogoutService } from './shared/idle-logout/idle-logout.service';
+import { IdleLogoutDialog } from './shared/idle-logout/idle-logout-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, FormsModule, InputSwitchModule, Sidebar, RouterOutlet, ToastModule, BadgeModule, OverlayPanelModule, ButtonModule, ConfirmDialogModule, TrialBanner, DownloadGateDialog],
+  imports: [CommonModule, FormsModule, InputSwitchModule, Sidebar, RouterOutlet, ToastModule, BadgeModule, OverlayPanelModule, ButtonModule, ConfirmDialogModule, TrialBanner, DownloadGateDialog, IdleLogoutDialog],
   templateUrl: './app.html',
   styleUrl: './app.css',
   standalone: true,
@@ -40,7 +42,10 @@ export class App implements OnInit, OnDestroy {
     private location: Location,
     private auth: Auth,
     private screenProtection: ScreenProtectionService,
+    private idleLogout: IdleLogoutService,
   ) {
+    // Inactivity logout (15 min). Acts only while a staff session is live.
+    this.idleLogout.start();
     // DPDP: no copy / no screenshots, app-wide. Login/logout change the viewer,
     // so the watermark is re-checked on every navigation.
     this.screenProtection.start();

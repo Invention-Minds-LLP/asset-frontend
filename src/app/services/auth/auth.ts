@@ -52,6 +52,8 @@ export class Auth {
   // Persist the session: access token in memory, display data in localStorage.
   setSession(token: string, user: any) {
     this.accessToken = token;
+    // Shared across tabs: IdleLogoutService heartbeats off this (inactivity logout).
+    localStorage.setItem('sa.lastRefreshAt', String(Date.now()));
     if (user) {
       localStorage.setItem('role', user.role ?? '');
       localStorage.setItem('employeeDbId', String(user.employeeDbId ?? ''));
